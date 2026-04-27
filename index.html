@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEALER | 陈玉轩作品集 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #000000;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-black);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 强化鼠标跟随背景光效 */
+        #cursor-glow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 65%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.5s ease;
+        }
+
+        /* 胶片颗粒纹理 */
+        .grain-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3BaseFilter id='filter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/baseFilter%3E%3Crect width='100%25' height='100%25' filter='url(%23filter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* 黑胶旋转动画 */
+        @keyframes vinyl-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-vinyl {
+            animation: vinyl-spin 22s linear infinite;
+        }
+
+        /* 渐隐显现 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        /* 唱片盘面纹理 */
+        .record-disk {
+            background: radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 20%, #000 100%),
+                        repeating-radial-gradient(
+                            circle at center,
+                            transparent 0,
+                            transparent 1.5px,
+                            rgba(255,255,255,0.05) 2px,
+                            transparent 2.5px
+                        );
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        /* 封套口袋阴影 */
+        .sleeve-shadow {
+            box-shadow: inset -15px 0 30px -10px rgba(0,0,0,0.95), 0 20px 50px rgba(0,0,0,0.6);
+            transition: box-shadow 0.5s ease, transform 0.5s ease;
+        }
+
+        .glow-green:hover .sleeve-shadow { box-shadow: inset -15px 0 30px -10px rgba(0,0,0,0.95), 0 0 60px -10px rgba(34, 197, 94, 0.4); }
+        .glow-blue:hover .sleeve-shadow { box-shadow: inset -15px 0 30px -10px rgba(0,0,0,0.95), 0 0 60px -10px rgba(59, 130, 246, 0.4); }
+        .glow-orange:hover .sleeve-shadow { box-shadow: inset -15px 0 30px -10px rgba(0,0,0,0.95), 0 0 60px -10px rgba(249, 115, 22, 0.4); }
+        .glow-pink:hover .sleeve-shadow { box-shadow: inset -15px 0 30px -10px rgba(0,0,0,0.95), 0 0 60px -10px rgba(236, 72, 153, 0.4); }
+
+        .border-text {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+        }
+
+        .magnetic-text {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.33, 1, 0.68, 1);
+        }
+
+        .skill-tag {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .skill-tag:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+        }
+
+        .project-image-container {
+            width: 100%;
+            background-color: #111;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .photo-card {
+            transition: transform 0.4s ease-out;
+        }
+        .photo-inner {
+            transition: transform 0.8s cubic-bezier(0.2, 0, 0.2, 1);
+        }
+        .photo-card:hover .photo-inner {
+            transform: scale(1.02);
+        }
+        .light-leak {
+            position: absolute;
+            top: 0; left: -150%; width: 200%; height: 100%;
+            background: linear-gradient(105deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.9s ease-in-out;
+            pointer-events: none;
+        }
+        .photo-card:hover .light-leak {
+            left: 150%;
+        }
+    </style>
+</head>
+<body class="antialiased text-zinc-100">
+
+    <div class="grain-overlay"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 px-8 py-6 flex justify-between items-center mix-blend-difference">
+        <div class="text-xl font-bold tracking-tighter italic">HEALER.</div>
+        <div class="hidden md:flex space-x-12 text-xs tracking-widest font-light uppercase">
+            <a href="#about" class="hover:opacity-50 transition">Liner Notes</a>
+            <a href="#work" class="hover:opacity-50 transition">Discography</a>
+            <a href="#awards" class="hover:opacity-50 transition">The Chart</a>
+            <a href="#contact" class="hover:opacity-50 transition">Connect</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex flex-col lg:flex-row items-center justify-center px-8 md:px-24 pt-20 overflow-hidden" id="hero">
+        <div class="relative w-full lg:w-1/2 flex justify-center items-center mb-12 lg:mb-0 transform-gpu" id="hero-record">
+            <div class="relative group">
+                <div class="absolute inset-0 rounded-full bg-blue-500/10 blur-[120px] group-hover:bg-blue-500/20 transition-all duration-700"></div>
+                <div class="relative w-64 h-64 md:w-[420px] md:h-[420px] xl:w-[480px] xl:h-[480px] rounded-full record-disk animate-vinyl flex items-center justify-center border border-white/5 shadow-[0_0_80px_-20px_rgba(59,130,246,0.3)]">
+                    <div class="w-20 h-20 md:w-32 md:h-32 xl:w-40 xl:h-40 rounded-full bg-white flex flex-col items-center justify-center text-black overflow-hidden relative p-4 text-center shadow-inner">
+                        <span class="text-[8px] md:text-[10px] font-bold uppercase tracking-tighter mb-1">HEALER 2026</span>
+                        <span class="text-[6px] md:text-[8px] font-medium leading-tight">Master of Product Design<br>HUST University</span>
+                        <div class="absolute bottom-2 w-full h-[1px] bg-black/5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full lg:w-1/2 flex flex-col items-start lg:pl-16 z-10">
+            <h2 class="text-[10px] md:text-xs tracking-[0.4em] font-light text-blue-500 uppercase mb-4 opacity-70">Portfolio Volume.01</h2>
+            <div class="mb-6">
+                <h1 class="text-6xl md:text-8xl xl:text-9xl font-bold tracking-tighter leading-[0.9] magnetic-text" data-strength="30">
+                    陈玉轩
+                </h1><br>
+                <span class="text-5xl md:text-7xl xl:text-8xl font-bold tracking-tighter text-transparent border-text magnetic-text" data-strength="50">
+                    HEALER
+                </span>
+            </div>
+            <p class="max-w-md text-sm md:text-base text-zinc-400 font-light leading-relaxed mb-8">
+                华中科技大学产品设计硕士。在精密机械的逻辑中，编织感性体验的旋律。致力于通过工业设计、UI/UX 与服务系统，重塑人机交互的温度。
+            </p>
+            <div class="flex flex-wrap gap-6 text-[10px] tracking-widest uppercase font-medium">
+                <div class="flex items-center"><span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span> Available for Design</div>
+                <div class="text-zinc-500">Based in Wuhan / Shanghai</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-8 md:px-24 bg-zinc-950 border-t border-white/5 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-start">
+                <!-- 左侧：个人核心信息 -->
+                <div class="lg:col-span-4 reveal">
+                    <div class="photo-card relative aspect-[3/4] bg-zinc-900 rounded-sm mb-10 overflow-hidden group border border-white/10" id="personal-photo">
+                        <div class="photo-inner w-full h-full relative">
+                            <img src="https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/DSCF5442%202.jpg" 
+                                 alt="陈玉轩" 
+                                 class="w-full h-full object-cover">
+                            <div class="light-leak"></div>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 tracking-tighter">陈玉轩 / HEALER</h3>
+                    <div class="space-y-4 text-sm text-zinc-400 font-light leading-relaxed">
+                        <p>
+                            华中科技大学产品设计硕士。绩点 $4.53/5.00$，专业排名前 $15\%$。深耕工业设计、交互设计与服务系统领域，主攻智能硬件与人机协作。
+                        </p>
+                        <p>
+                            擅长将机械工程的严谨逻辑与艺术设计的感性体验深度融合，通过 AIGC 工作流与品牌策略为产品注入生命力。曾主导多项机器人交互及智能硬件项目，旨在用设计弥合技术与人之间的鸿沟。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右侧：详尽履历与技能 -->
+                <div class="lg:col-span-8 space-y-16 reveal" style="transition-delay: 200ms;">
+                    <!-- Education -->
+                    <div>
+                        <h4 class="text-[10px] tracking-widest uppercase text-blue-500 mb-8 font-bold flex items-center">
+                           <span class="w-8 h-[1px] bg-blue-500/30 mr-3"></span> Education / 教育背景
+                        </h4>
+                        <div class="space-y-8">
+                            <div class="flex justify-between items-start group">
+                                <div><h5 class="text-lg font-bold group-hover:text-blue-400 transition-colors">华中科技大学 · 设计学院</h5><p class="text-sm text-zinc-500 mt-1">产品设计硕士在读 | 校一等奖学金</p></div>
+                                <span class="text-[10px] font-mono opacity-40 mt-1.5 uppercase">2025 - Present</span>
+                            </div>
+                            <div class="flex justify-between items-start group">
+                                <div><h5 class="text-lg font-bold group-hover:text-blue-400 transition-colors">华中科技大学 · 机械学院</h5><p class="text-sm text-zinc-500 mt-1">产品设计本科（优秀毕业生）| 绩点 4.53 | 排名 6/40</p></div>
+                                <span class="text-[10px] font-mono opacity-40 mt-1.5 uppercase">2021 - 2025</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experience -->
+                    <div>
+                        <h4 class="text-[10px] tracking-widest uppercase text-blue-500 mb-8 font-bold flex items-center">
+                            <span class="w-8 h-[1px] bg-blue-500/30 mr-3"></span> Experience / 实习经历
+                        </h4>
+                        <div class="space-y-10">
+                            <div class="relative pl-8 border-l border-white/10 group">
+                                <div class="absolute -left-[4.5px] top-1.5 w-2 h-2 rounded-full bg-blue-500 group-hover:scale-150 transition-transform"></div>
+                                <h5 class="text-lg font-bold group-hover:text-blue-400 transition-colors">上海光潾网络科技 · 战略管理部</h5>
+                                <p class="text-[10px] text-blue-400/80 mb-3 tracking-widest uppercase font-mono">Design Intern | 2024.11 - 2026.06</p>
+                                <p class="text-sm text-zinc-400 font-light leading-relaxed">负责企业私域端界面设计与 Agent 助手体验优化，通过定制化设计系统提升内部方案输出效率达 $60\%$。参与子品牌 Zenative(枝也) 设计。</p>
+                            </div>
+                            <div class="relative pl-8 border-l border-white/10 group">
+                                <div class="absolute -left-[4.5px] top-1.5 w-2 h-2 rounded-full bg-zinc-800 group-hover:bg-blue-500 transition-all group-hover:scale-150"></div>
+                                <h5 class="text-lg font-bold group-hover:text-blue-400 transition-colors">WOW 设计实验室 · 工业设计师</h5>
+                                <p class="text-[10px] text-zinc-500 mb-3 tracking-widest uppercase font-mono">Core Designer | 2021 - Present</p>
+                                <p class="text-sm text-zinc-400 font-light leading-relaxed">主导华科人形机器人外壳交互结构设计。为华为电容笔及全屋智能提供用户体验测试与采纳建议。主导完成格蓝若机器人品牌升级。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tags / 技能图谱 -->
+                    <div>
+                        <h4 class="text-[10px] tracking-widest uppercase text-blue-500 mb-6 font-bold flex items-center">
+                            <span class="w-8 h-[1px] bg-blue-500/30 mr-3"></span> Expertise / 技能图谱
+                        </h4>
+                        <div class="flex flex-row flex-nowrap gap-2 overflow-hidden items-center">
+                            <span class="skill-tag">工业设计</span>
+                            <span class="skill-tag">体验策略</span>
+                            <span class="skill-tag">AIGC 工作流</span>
+                            <span class="skill-tag">品牌升级</span>
+                            <span class="skill-tag">UI/UX 设计</span>
+                            <span class="skill-tag">硬件交互</span>
+                            <span class="skill-tag">服务设计系统</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discography Section -->
+    <section id="work" class="py-32 px-8 md:px-24 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 reveal">
+                <div>
+                    <h2 class="text-xs tracking-[0.4em] font-light text-blue-500 uppercase mb-2">Selected Works</h2>
+                    <h3 class="text-5xl font-bold tracking-tight italic">设计作品辑</h3>
+                </div>
+                <div class="text-xs text-zinc-500 italic mt-4 md:mt-0 font-light">Hover to Play • 2x2 Discography Layout</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-32">
+                <!-- Track 01 -->
+                <div class="reveal group cursor-pointer glow-green" onclick="openProject('etea')">
+                    <div class="relative aspect-square mb-8">
+                        <div class="absolute top-[2%] left-[2%] w-[96%] h-[96%] rounded-full record-disk z-0 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 scale-95 translate-x-0 group-hover:translate-x-[55%] group-hover:opacity-100 group-hover:rotate-180 group-hover:scale-100 animate-vinyl border border-white/20 flex items-center justify-center">
+                            <div class="w-32 h-32 rounded-full bg-green-500/20 backdrop-blur-md border border-green-500/30 flex items-center justify-center">
+                                <div class="w-4 h-4 rounded-full bg-green-500 shadow-[0_0_20px_rgba(34,197,94,1)]"></div>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-full z-10 bg-zinc-900 border border-white/10 sleeve-shadow transition-all duration-500 group-hover:-translate-x-6 flex flex-col overflow-hidden">
+                            <div class="absolute inset-0 opacity-40 group-hover:opacity-100 bg-cover bg-center transition-all duration-1000 group-hover:scale-110" style="background-image: url('https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E4%BD%9C%E5%93%81%E9%A6%96%E5%9B%BE1.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700 group-hover:opacity-30"></div>
+                            <div class="relative mt-auto p-10">
+                                <span class="text-[10px] tracking-[0.4em] font-medium opacity-40 block mb-2">TRACK 01</span>
+                                <h4 class="text-4xl font-bold tracking-tighter text-white mb-2">E-Tea</h4>
+                                <p class="text-sm tracking-[0.2em] uppercase text-green-500 font-bold">智慧茶园服务体系设计</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track 02 -->
+                <div class="reveal group cursor-pointer glow-blue" style="transition-delay: 100ms;" onclick="openProject('beatpace')">
+                    <div class="relative aspect-square mb-8">
+                        <div class="absolute top-[2%] left-[2%] w-[96%] h-[96%] rounded-full record-disk z-0 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 scale-95 translate-x-0 group-hover:translate-x-[55%] group-hover:opacity-100 group-hover:rotate-180 group-hover:scale-100 animate-vinyl border border-white/20 flex items-center justify-center">
+                            <div class="w-32 h-32 rounded-full bg-blue-500/20 backdrop-blur-md border border-blue-500/30 flex items-center justify-center">
+                                <div class="w-4 h-4 rounded-full bg-blue-500 shadow-[0_0_20px_rgba(59,130,246,1)]"></div>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-full z-10 bg-zinc-900 border border-white/10 sleeve-shadow transition-all duration-500 group-hover:-translate-x-6 flex flex-col overflow-hidden">
+                            <div class="absolute inset-0 opacity-40 group-hover:opacity-100 bg-cover bg-center transition-all duration-1000 group-hover:scale-110" style="background-image: url('https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E4%BD%9C%E5%93%81%E9%A6%96%E5%9B%BE2.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700 group-hover:opacity-30"></div>
+                            <div class="relative mt-auto p-10">
+                                <span class="text-[10px] tracking-[0.4em] font-medium opacity-40 block mb-2">TRACK 02</span>
+                                <h4 class="text-4xl font-bold tracking-tighter text-white mb-2">Beat Pace</h4>
+                                <p class="text-sm tracking-[0.2em] uppercase text-blue-500 font-bold">音乐沉浸式跑步产品设计</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track 03 -->
+                <div class="reveal group cursor-pointer glow-orange" onclick="openProject('shopping')">
+                    <div class="relative aspect-square mb-8">
+                        <div class="absolute top-[2%] left-[2%] w-[96%] h-[96%] rounded-full record-disk z-0 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 scale-95 translate-x-0 group-hover:translate-x-[55%] group-hover:opacity-100 group-hover:rotate-180 group-hover:scale-100 animate-vinyl border border-white/20 flex items-center justify-center">
+                            <div class="w-32 h-32 rounded-full bg-orange-500/20 backdrop-blur-md border border-orange-500/30 flex items-center justify-center">
+                                <div class="w-4 h-4 rounded-full bg-orange-500 shadow-[0_0_20px_rgba(249,115,22,1)]"></div>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-full z-10 bg-zinc-900 border border-white/10 sleeve-shadow transition-all duration-500 group-hover:-translate-x-6 flex flex-col overflow-hidden">
+                            <div class="absolute inset-0 opacity-40 group-hover:opacity-100 bg-cover bg-center transition-all duration-1000 group-hover:scale-110" style="background-image: url('https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E4%BD%9C%E5%93%81%E9%A6%96%E5%9B%BE3.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700 group-hover:opacity-30"></div>
+                            <div class="relative mt-auto p-10">
+                                <span class="text-[10px] tracking-[0.4em] font-medium opacity-40 block mb-2">TRACK 03</span>
+                                <h4 class="text-4xl font-bold tracking-tighter text-white mb-2">智悠购</h4>
+                                <p class="text-sm tracking-[0.2em] uppercase text-orange-500 font-bold">适老化家用智能购物车</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track 04 -->
+                <div class="reveal group cursor-pointer glow-pink" style="transition-delay: 100ms;" onclick="openProject('travel')">
+                    <div class="relative aspect-square mb-8">
+                        <div class="absolute top-[2%] left-[2%] w-[96%] h-[96%] rounded-full record-disk z-0 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 scale-95 translate-x-0 group-hover:translate-x-[55%] group-hover:opacity-100 group-hover:rotate-180 group-hover:scale-100 animate-vinyl border border-white/20 flex items-center justify-center">
+                            <div class="w-32 h-32 rounded-full bg-pink-500/20 backdrop-blur-md border border-pink-500/30 flex items-center justify-center">
+                                <div class="w-4 h-4 rounded-full bg-pink-500 shadow-[0_0_20px_rgba(236,72,153,1)]"></div>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-full z-10 bg-zinc-900 border border-white/10 sleeve-shadow transition-all duration-500 group-hover:-translate-x-6 flex flex-col overflow-hidden">
+                            <div class="absolute inset-0 opacity-40 group-hover:opacity-100 bg-cover bg-center transition-all duration-1000 group-hover:scale-110" style="background-image: url('https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E4%BD%9C%E5%93%81%E9%A6%96%E5%9B%BE4.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700 group-hover:opacity-30"></div>
+                            <div class="relative mt-auto p-10">
+                                <span class="text-[10px] tracking-[0.4em] font-medium opacity-40 block mb-2">TRACK 04</span>
+                                <h4 class="text-4xl font-bold tracking-tighter text-white mb-2">芙蓉游</h4>
+                                <p class="text-sm tracking-[0.2em] uppercase text-pink-500 font-bold">智慧文旅移动设计</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Awards Section / The Chart -->
+    <section id="awards" class="py-32 px-8 md:px-24 border-t border-white/5 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-xs tracking-[0.4em] font-light text-blue-500 uppercase mb-16 reveal italic text-center md:text-left">The Chart / 荣誉榜单</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 reveal">
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">01</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">蓝桥杯全国软件大赛 · 国家一等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 1st Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">02</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">中国包装创意设计大赛 · 国家一等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 1st Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">03</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">全国高校数字艺术设计大赛 (NADD) · 国家二等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 2nd Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">04</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">全国三维数字化创新设计大赛 · 国家二等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 2nd Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">05</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">中国高校智能机器人创意大赛 · 国家三等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 3rd Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">06</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">UXDA 国际用户体验大赛 · 国家三等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 3rd Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">07</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">第十九届“挑战杯”专项赛 · 国家三等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 3rd Prize</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="group flex items-center justify-between py-6 border-b border-white/5 hover:bg-white/5 px-6 transition-colors rounded-sm">
+                    <div class="flex items-center space-x-6">
+                        <span class="text-2xl font-bold text-zinc-800 group-hover:text-blue-500 transition italic">08</span>
+                        <div>
+                            <h4 class="text-sm font-bold tracking-tight">全国大学生计算机设计大赛 · 国家三等奖</h4>
+                            <p class="text-[10px] text-zinc-500 uppercase mt-1 tracking-widest font-mono">National 3rd Prize</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="py-32 px-8 md:px-24 bg-black text-white border-t border-white/5 relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-12">
+            <div class="max-w-2xl">
+                <h2 class="text-7xl md:text-9xl font-bold tracking-tighter mb-8 italic">Connect.</h2>
+                <p class="text-lg font-light text-zinc-500 italic mb-12">随时欢迎交流设计想法或是一起喝杯茶。</p>
+                
+                <div class="flex flex-wrap gap-4 reveal">
+                    <!-- 已更新为 GitHub 提供的 PDF 链接 -->
+                    <a href="https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E9%99%88%E7%8E%89%E8%BD%A9%20%E7%AE%80%E5%8E%86.pdf" target="_blank" download class="px-8 py-4 border border-white/20 hover:bg-white hover:text-black transition-all duration-500 text-[10px] tracking-[0.3em] uppercase font-bold rounded-sm flex items-center gap-4 group">
+                        <span>Download Resume</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-y-1 transition-transform duration-300"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </a>
+                    <a href="https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/%E9%99%88%E7%8E%89%E8%BD%A9%20%E4%BD%9C%E5%93%81%E9%9B%862026.pdf" target="_blank" download class="px-8 py-4 border border-white/20 hover:bg-white hover:text-black transition-all duration-500 text-[10px] tracking-[0.3em] uppercase font-bold rounded-sm flex items-center gap-4 group">
+                        <span>Download Portfolio</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-y-1 transition-transform duration-300"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="flex flex-col space-y-4 text-sm font-bold uppercase tracking-widest md:text-right">
+                <a href="mailto:3243723580@qq.com" class="hover:text-blue-500 transition-colors">3243723580@qq.com</a>
+                <a href="tel:15572215557" class="hover:text-blue-500 transition-colors">+86 155 7221 5557</a>
+                <div class="text-zinc-600 font-light mt-4 tracking-[0.2em] text-xs">WeChat: v2020628</div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex justify-between items-center text-[10px] uppercase tracking-[0.2em] text-zinc-700">
+            <span>© 2026 HEALER PORTFOLIO</span>
+            <span>Handcrafted in Wuhan / Shanghai</span>
+        </div>
+    </footer>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="fixed inset-0 z-[100] bg-black translate-y-full transition-transform duration-700 overflow-y-auto hidden">
+        <button onclick="closeProject()" class="fixed top-8 right-8 text-xs tracking-widest uppercase z-[110] mix-blend-difference hover:opacity-50 transition">Close (ESC)</button>
+        <div id="modal-content" class="min-h-screen">
+            <!-- Content will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const cursorGlow = document.getElementById('cursor-glow');
+        const record = document.getElementById('hero-record');
+        const magneticElements = document.querySelectorAll('.magnetic-text');
+
+        window.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            if (cursorGlow) {
+                cursorGlow.style.left = `${clientX}px`;
+                cursorGlow.style.top = `${clientY}px`;
+            }
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            if (record) {
+                record.style.transform = `translate(${(clientX - centerX) / 60}px, ${(clientY - centerY) / 60}px)`;
+            }
+            magneticElements.forEach(el => {
+                const strength = el.getAttribute('data-strength') || 20;
+                const rect = el.getBoundingClientRect();
+                const elCenterX = rect.left + rect.width / 2;
+                const elCenterY = rect.top + rect.height / 2;
+                el.style.transform = `translate(${(clientX - elCenterX) / strength}px, ${(clientY - elCenterY) / strength}px)`;
+            });
+        });
+
+        const projectData = {
+            etea: { 
+                title: 'E-Tea', 
+                subtitle: '智慧茶园未来服务体系设计', 
+                color: 'text-green-500',
+                tags: ['服务设计', '工业设计', 'UI/UX', '智慧文旅'],
+                award: 'UXDA 国际用户体验大赛国家三等奖',
+                desc: '以云南临沧茶产业园为蓝本，针对采茶工劳累、产值监控难以及游客体验单一等痛点，构建了涵盖穿戴式设备、管理大屏及移动端APP的完整服务生态闭环。',
+                images: [
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/1.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/2.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/3.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/4.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/5.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/6.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/7.jpg'
+                ]
+            },
+            beatpace: { 
+                title: 'Beat Pace', 
+                subtitle: '音乐沉浸式跑步产品设计', 
+                color: 'text-blue-500',
+                tags: ['硬件交互', '情感化设计', '毕业设计', '心流理论'],
+                award: '华中科技大学优秀毕业设计',
+                desc: '基于音乐增能理论与心流理论。通过智能戒指与传感贴片实时监测生理数据，动态调整音乐节拍以匹配用户步频，将枯燥的跑步转化为一场极具沉浸感的音乐演奏。',
+                images: [
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/8.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/9.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/10.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/11.jpg'
+                ]
+            },
+            shopping: { 
+                title: '智悠购', 
+                subtitle: '适老化家用智能购物车设计', 
+                color: 'text-orange-500',
+                tags: ['包容性设计', '智能硬件', '适老化', '人机交互'],
+                award: '全国高校数字艺术设计大赛二等奖',
+                desc: '聚焦银发经济。该产品集成了激光雷达自动跟随、人体工程学支撑结构与语音购物引导，旨在解决老年人在商超购物过程中的体力负担与路径迷失问题。',
+                images: [
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/12.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/13.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/14.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/15.jpg'
+                ]
+            },
+            travel: { 
+                title: '芙蓉游', 
+                subtitle: '智慧文旅移动端体验设计', 
+                color: 'text-pink-500',
+                tags: ['品牌设计', 'APP设计', 'AR互动', '数字化非遗'],
+                award: '蓝桥杯全国软件大赛国家一等奖',
+                desc: '打破古镇旅游同质化。利用心流理论重构游览路径，结合AR实景导览与数字化非遗任务，为游客打造更具深度文化参与感与仪式感的“数字古镇”探索体验。',
+                images: [
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/16.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/17.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/18.jpg',
+                    'https://raw.githubusercontent.com/cheigendbephy2022f-debug/-/main/19.jpg'
+                ]
+            }
+        };
+
+        function openProject(id) {
+            const project = projectData[id];
+            const modal = document.getElementById('project-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('translate-y-full'), 10);
+            document.body.style.overflow = 'hidden';
+            let imagesHtml = '';
+            if (Array.isArray(project.images)) {
+                imagesHtml = project.images.map((src, i) => `
+                    <div class="w-full mb-12 reveal active">
+                        <img src="${src}" class="w-full h-auto border border-white/10" alt="${project.title} Detail ${i+1}" loading="lazy">
+                    </div>
+                `).join('');
+            }
+            content.innerHTML = `
+                <div class="max-w-7xl mx-auto px-8 pt-32 pb-24">
+                    <div class="mb-20">
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${project.tags.map(tag => `<span class="px-3 py-1 border border-white/10 rounded-full text-[10px] uppercase tracking-wider text-zinc-400">${tag}</span>`).join('')}
+                        </div>
+                        <h2 class="${project.color} text-xs uppercase tracking-[0.4em] font-bold mb-4">Track Detail</h2>
+                        <h1 class="text-6xl md:text-8xl font-bold tracking-tighter mb-6">${project.title}</h1>
+                        <p class="text-xl md:text-2xl text-white font-light italic mb-8">${project.subtitle}</p>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-8 border-t border-white/5">
+                            <div class="lg:col-span-8">
+                                <p class="text-lg text-zinc-400 font-light leading-relaxed">${project.desc}</p>
+                            </div>
+                            <div class="lg:col-span-4 bg-white/5 p-6 rounded-sm border border-white/5">
+                                <h4 class="text-[10px] uppercase tracking-widest text-zinc-500 mb-2">Main Honor</h4>
+                                <p class="text-sm font-bold text-white tracking-tight">${project.award}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        ${imagesHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeProject() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.add('translate-y-full');
+            setTimeout(() => { 
+                modal.classList.add('hidden'); 
+                document.body.style.overflow = 'auto'; 
+            }, 700);
+        }
+
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProject(); });
+    </script>
+</body>
+</html>
